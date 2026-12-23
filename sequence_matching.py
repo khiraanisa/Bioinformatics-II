@@ -3,9 +3,6 @@ import pandas as pd
 import requests
 import time
 
-# =====================================================================
-# CORE FUNCTIONS (Required by Lab)
-# =====================================================================
 
 def fetch_genome(accession):
     """Fetch genome FASTA from NCBI and return (description, sequence)."""
@@ -57,7 +54,7 @@ def boyer_moore(p, t):
     if m == 0 or m > n:
         return offsets
 
-    # Bad character table: last occurrence of each char in pattern
+    # Bad character table
     last = {}
     for i, ch in enumerate(p):
         last[ch] = i
@@ -99,9 +96,7 @@ def match_read_both_strands(read_seq, genome, algo_func):
     return fwd, rev
 
 
-# =====================================================================
 # STREAMLIT UI
-# =====================================================================
 
 def render_sequence_matching():
     st.header("Lab: Sequence Matching")
@@ -118,9 +113,7 @@ def render_sequence_matching():
 
     tab1, tab2, tab3 = st.tabs(["Tab 1 · Genome", "Tab 2 · Matching", "Tab 3 · Report"])
 
-    # =================================================================
     # TAB 1 · GENOME
-    # =================================================================
     with tab1:
         st.subheader("1. Select or Enter Genome")
         
@@ -179,9 +172,7 @@ def render_sequence_matching():
         else:
             st.info("No genome loaded yet. Click 'Fetch Genome' to begin.")
 
-    # =================================================================
     # TAB 2 · MATCHING
-    # =================================================================
     with tab2:
         st.subheader("2. Match Reads Against Genome")
         
@@ -288,7 +279,7 @@ def render_sequence_matching():
                             r1["Offsets"] == r2["Offsets"] for r1, r2 in zip(results["naive"]["rows"], results["bm"]["rows"])
                         )
                         if same:
-                            st.success("✅ Both algorithms returned identical offsets for all reads.")
+                            st.success("Both algorithms returned identical offsets for all reads.")
                         else:
                             st.error("⚠️ Mismatch between Naive and Boyer-Moore offsets!")
                     else:
@@ -320,13 +311,11 @@ def render_sequence_matching():
                         end = min(len(genome), first_offset + len(matched_seq) + 20)
                         genome_window = genome[start:end]
                         
-                        # Position of match within window
                         rel_start = first_offset - start
                         
                         st.write(f"**Read:** `{chosen_read}` ({row['Strand']} strand, offset {first_offset})")
                         st.markdown("**Genome context (match highlighted):**")
                         
-                        # Build HTML display
                         before = genome_window[:rel_start]
                         match_part = genome_window[rel_start:rel_start+len(matched_seq)]
                         after = genome_window[rel_start+len(matched_seq):]
@@ -341,9 +330,7 @@ def render_sequence_matching():
                     else:
                         st.warning("This read does not match the current genome.")
 
-    # =================================================================
     # TAB 3 · REPORT
-    # =================================================================
     with tab3:
         st.subheader("3. Summary Report")
         
